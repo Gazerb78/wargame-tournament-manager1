@@ -1,0 +1,2385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wargame Tournament Manager</title>
+    <style>
+        :root {
+            --primary-bg: #1a1a2e;
+            --secondary-bg: #16213e;
+            --accent-gold: #d4af37;
+            --accent-blue: #0066cc;
+            --accent-red: #cc0000;
+            --text-light: #e0e0e0;
+            --text-dark: #1a1a2e;
+            --border-color: #444;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--secondary-bg) 0%, #0a0e27 100%);
+            border-bottom: 3px solid var(--accent-gold);
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        header h1 {
+            color: var(--accent-gold);
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            border-bottom: 2px solid var(--accent-gold);
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            background-color: var(--secondary-bg);
+            padding: 10px;
+            border-radius: 4px;
+        }
+
+        .tab-button {
+            padding: 12px 20px;
+            background-color: transparent;
+            color: var(--text-light);
+            border: none;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .tab-button:hover {
+            color: var(--accent-gold);
+            background-color: rgba(212, 175, 55, 0.1);
+        }
+
+        .tab-button.active {
+            color: var(--accent-gold);
+            border-bottom: 3px solid var(--accent-gold);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            margin-bottom: 5px;
+            color: var(--accent-gold);
+            font-weight: 600;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="date"],
+        select,
+        textarea {
+            padding: 10px;
+            background-color: var(--secondary-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-light);
+            border-radius: 4px;
+            font-size: 1em;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        input[type="date"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 5px rgba(212, 175, 55, 0.3);
+        }
+
+        button {
+            padding: 12px 24px;
+            background-color: var(--accent-gold);
+            color: var(--text-dark);
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 1em;
+        }
+
+        button:hover {
+            background-color: #e5c158;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(212, 175, 55, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button.danger {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        button.danger:hover {
+            background-color: #c0392b;
+        }
+
+        button.secondary {
+            background-color: var(--secondary-bg);
+            color: var(--accent-gold);
+            border: 1px solid var(--accent-gold);
+        }
+
+        button.secondary:hover {
+            background-color: rgba(212, 175, 55, 0.1);
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: var(--secondary-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+        }
+
+        th {
+            background-color: rgba(212, 175, 55, 0.2);
+            color: var(--accent-gold);
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid var(--accent-gold);
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        tr:hover {
+            background-color: rgba(212, 175, 55, 0.05);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .badge.current {
+            background-color: rgba(46, 204, 113, 0.3);
+            color: #2ecc71;
+            border: 1px solid #2ecc71;
+        }
+
+        .badge.allies {
+            background-color: rgba(0, 102, 204, 0.3);
+            color: var(--accent-blue);
+            border: 1px solid var(--accent-blue);
+        }
+
+        .badge.axis {
+            background-color: rgba(204, 0, 0, 0.3);
+            color: var(--accent-red);
+            border: 1px solid var(--accent-red);
+        }
+
+        .badge.win {
+            background-color: rgba(46, 204, 113, 0.3);
+            color: #2ecc71;
+        }
+
+        .badge.draw {
+            background-color: rgba(243, 156, 18, 0.3);
+            color: #f39c12;
+        }
+
+        .badge.loss {
+            background-color: rgba(231, 76, 60, 0.3);
+            color: #e74c3c;
+        }
+
+        .card {
+            background-color: var(--secondary-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card h3 {
+            color: var(--accent-gold);
+            margin-bottom: 15px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: var(--secondary-bg);
+            padding: 30px;
+            border: 2px solid var(--accent-gold);
+            border-radius: 4px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--accent-gold);
+            padding-bottom: 10px;
+        }
+
+        .modal-header h2 {
+            color: var(--accent-gold);
+            margin: 0;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--accent-gold);
+            font-size: 2em;
+            cursor: pointer;
+            padding: 0;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-btn:hover {
+            transform: none;
+            background-color: rgba(212, 175, 55, 0.1);
+            border-radius: 50%;
+        }
+
+        .alert {
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            border-left: 4px solid;
+        }
+
+        .alert.success {
+            background-color: rgba(46, 204, 113, 0.1);
+            border-color: #2ecc71;
+            color: #2ecc71;
+        }
+
+        .alert.warning {
+            background-color: rgba(243, 156, 18, 0.1);
+            border-color: #f39c12;
+            color: #f39c12;
+        }
+
+        .alert.danger {
+            background-color: rgba(231, 76, 60, 0.1);
+            border-color: #e74c3c;
+            color: #e74c3c;
+        }
+
+        .alert.info {
+            background-color: rgba(0, 102, 204, 0.1);
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+        }
+
+        .timer-display {
+            font-size: 4em;
+            text-align: center;
+            color: var(--accent-gold);
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            margin: 20px 0;
+            letter-spacing: 10px;
+        }
+
+        .timer-display.warning {
+            color: var(--warning);
+            animation: pulse 1s infinite;
+        }
+
+        .timer-display.expired {
+            color: var(--danger);
+            animation: pulse 0.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background-color: var(--border-color);
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-gold), var(--accent-gold));
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-dark);
+            font-weight: bold;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-box {
+            background-color: rgba(212, 175, 55, 0.1);
+            border: 1px solid var(--accent-gold);
+            border-radius: 4px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2.5em;
+            color: var(--accent-gold);
+            font-weight: bold;
+        }
+
+        .stat-label {
+            color: var(--text-light);
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            cursor: help;
+            border-bottom: 1px dotted var(--accent-gold);
+        }
+
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 250px;
+            background-color: rgba(0, 0, 0, 0.8);
+            color: var(--text-light);
+            text-align: left;
+            border-radius: 4px;
+            padding: 10px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -125px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.85em;
+            border: 1px solid var(--accent-gold);
+        }
+
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .input-group input {
+            flex: 1;
+        }
+
+        .input-group button {
+            padding: 10px 20px;
+        }
+
+        .faction-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+
+        .faction-indicator.allies {
+            background-color: var(--accent-blue);
+        }
+
+        .faction-indicator.axis {
+            background-color: var(--accent-red);
+        }
+
+        .faction-indicator.none {
+            background-color: var(--text-light);
+        }
+
+        .pairing-card {
+            background-color: var(--secondary-bg);
+            border: 2px solid var(--accent-gold);
+            border-radius: 4px;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+
+        .pairing-card h4 {
+            color: var(--accent-gold);
+            margin: 0 0 10px 0;
+        }
+
+        .player-vs {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 10px 0;
+        }
+
+        .player-name {
+            flex: 1;
+            padding: 10px;
+            background-color: rgba(212, 175, 55, 0.1);
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .vs-text {
+            margin: 0 10px;
+            color: var(--accent-gold);
+            font-weight: bold;
+        }
+
+        .table-number {
+            background-color: rgba(212, 175, 55, 0.2);
+            color: var(--accent-gold);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .ai-suggestion-box {
+            background-color: rgba(0, 102, 204, 0.1);
+            border-left: 4px solid var(--accent-blue);
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+        }
+
+        .ai-suggestion-box h4 {
+            color: var(--accent-blue);
+            margin-top: 0;
+        }
+
+        .probability-bar {
+            display: flex;
+            gap: 5px;
+            margin: 10px 0;
+            font-size: 0.9em;
+        }
+
+        .prob-segment {
+            flex: 1;
+            height: 30px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .prob-win {
+            background-color: rgba(46, 204, 113, 0.7);
+        }
+
+        .prob-draw {
+            background-color: rgba(243, 156, 18, 0.7);
+        }
+
+        .prob-loss {
+            background-color: rgba(231, 76, 60, 0.7);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .tabs {
+                flex-direction: column;
+            }
+
+            .tab-button {
+                width: 100%;
+                text-align: left;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .player-vs {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .vs-text {
+                margin: 5px 0;
+            }
+
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .timer-display {
+                font-size: 2.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>⚔️ Wargame Tournament Manager</h1>
+    </header>
+
+    <div class="container">
+        <div class="tabs" id="tabs"></div>
+        <div id="events-tab" class="tab-content active"></div>
+        <div id="setup-tab" class="tab-content"></div>
+        <div id="players-tab" class="tab-content"></div>
+        <div id="rounds-tab" class="tab-content"></div>
+        <div id="timer-tab" class="tab-content"></div>
+        <div id="results-tab" class="tab-content"></div>
+        <div id="standings-tab" class="tab-content"></div>
+        <div id="history-tab" class="tab-content"></div>
+        <div id="ai-tab" class="tab-content"></div>
+        <div id="teams-tab" class="tab-content"></div>
+    </div>
+
+    <!-- Player Profile Modal -->
+    <div id="playerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="playerModalTitle">Player Profile</h2>
+                <button class="close-btn" onclick="closePlayerModal()">&times;</button>
+            </div>
+            <div id="playerModalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // STATE MANAGEMENT
+        // ============================================
+        let state = {
+            events: [],
+            currentEventId: null,
+        };
+
+        // Load state from localStorage
+        function loadState() {
+            const saved = localStorage.getItem('tournamentState');
+            if (saved) {
+                state = JSON.parse(saved);
+            } else {
+                state = {
+                    events: [],
+                    currentEventId: null,
+                };
+            }
+        }
+
+        // Save state to localStorage
+        function saveState() {
+            localStorage.setItem('tournamentState', JSON.stringify(state));
+        }
+
+        // ============================================
+        // HELPER FUNCTIONS
+        // ============================================
+        function getCurrentEvent() {
+            if (!state.currentEventId) return null;
+            return state.events.find(e => e.id === state.currentEventId);
+        }
+
+        function getPlayerEventHistory(playerName) {
+            const normalizedName = playerName.toLowerCase().trim();
+            const history = [];
+
+            state.events.forEach(event => {
+                const player = event.players.find(p => p.name.toLowerCase().trim() === normalizedName);
+                if (player) {
+                    let wins = 0, losses = 0, draws = 0;
+                    event.rounds.forEach(round => {
+                        round.matches.forEach(match => {
+                            if (match.player1Id === player.id) {
+                                if (match.result === 'win') wins++;
+                                else if (match.result === 'loss') losses++;
+                                else if (match.result === 'draw') draws++;
+                            } else if (match.player2Id === player.id) {
+                                if (match.result === 'loss') wins++;
+                                else if (match.result === 'win') losses++;
+                                else if (match.result === 'draw') draws++;
+                            }
+                        });
+                    });
+
+                    history.push({
+                        eventId: event.id,
+                        eventName: event.name,
+                        eventDate: event.date,
+                        army: player.nation,
+                        faction: player.faction,
+                        wins,
+                        losses,
+                        draws,
+                        isCurrentEvent: event.id === state.currentEventId,
+                    });
+                }
+            });
+
+            return history;
+        }
+
+        function generateId() {
+            return Math.random().toString(36).substr(2, 9);
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return 'N/A';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        function calculateSoS(player, event) {
+            let opponentPointsSum = 0;
+            let opponentCount = 0;
+
+            event.rounds.forEach(round => {
+                round.matches.forEach(match => {
+                    let isPlayer1 = match.player1Id === player.id;
+                    let isPlayer2 = match.player2Id === player.id;
+
+                    if (isPlayer1) {
+                        const opponent = event.players.find(p => p.id === match.player2Id);
+                        if (opponent) {
+                            opponentPointsSum += calculatePlayerPoints(opponent, event);
+                            opponentCount++;
+                        }
+                    } else if (isPlayer2) {
+                        const opponent = event.players.find(p => p.id === match.player1Id);
+                        if (opponent) {
+                            opponentPointsSum += calculatePlayerPoints(opponent, event);
+                            opponentCount++;
+                        }
+                    }
+                });
+            });
+
+            return opponentCount > 0 ? (opponentPointsSum / opponentCount).toFixed(2) : 0;
+        }
+
+        function calculatePlayerPoints(player, event) {
+            let points = 0;
+            event.rounds.forEach(round => {
+                round.matches.forEach(match => {
+                    if (match.player1Id === player.id) {
+                        if (match.result === 'win') points += 3;
+                        else if (match.result === 'draw') points += 1;
+                    } else if (match.player2Id === player.id) {
+                        if (match.result === 'loss') points += 0;
+                        else if (match.result === 'draw') points += 1;
+                        else if (match.result === 'win') points += 3;
+                    }
+                });
+            });
+            return points;
+        }
+
+        function calculatePlayerRecord(player, event) {
+            let wins = 0, losses = 0, draws = 0;
+            event.rounds.forEach(round => {
+                round.matches.forEach(match => {
+                    if (match.player1Id === player.id) {
+                        if (match.result === 'win') wins++;
+                        else if (match.result === 'loss') losses++;
+                        else if (match.result === 'draw') draws++;
+                    } else if (match.player2Id === player.id) {
+                        if (match.result === 'loss') wins++;
+                        else if (match.result === 'win') losses++;
+                        else if (match.result === 'draw') draws++;
+                    }
+                });
+            });
+            return { wins, losses, draws };
+        }
+
+        // ============================================
+        // TAB MANAGEMENT
+        // ============================================
+        function initTabs() {
+            const tabNames = ['Events', 'Setup', 'Players', 'Rounds', 'Timer', 'Results', 'Standings', 'History', 'AI Assist', 'Teams'];
+            const tabsContainer = document.getElementById('tabs');
+            tabsContainer.innerHTML = '';
+
+            tabNames.forEach(name => {
+                const button = document.createElement('button');
+                button.className = 'tab-button';
+                button.textContent = name;
+                button.onclick = () => switchTab(name.toLowerCase().replace(' ', '-'));
+                if (name === 'Events') button.classList.add('active');
+                tabsContainer.appendChild(button);
+            });
+        }
+
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-button').forEach(b => b.classList.remove('active'));
+
+            // Show selected tab
+            const tabId = tabName.replace('-', '') + '-tab';
+            const tabElement = document.getElementById(tabId);
+            if (tabElement) {
+                tabElement.classList.add('active');
+            }
+
+            // Mark button as active
+            event.target.classList.add('active');
+
+            // Render tab content
+            renderTab(tabName);
+        }
+
+        function renderTab(tabName) {
+            switch(tabName) {
+                case 'events':
+                    renderEventsTab();
+                    break;
+                case 'setup':
+                    renderSetupTab();
+                    break;
+                case 'players':
+                    renderPlayersTab();
+                    break;
+                case 'rounds':
+                    renderRoundsTab();
+                    break;
+                case 'timer':
+                    renderTimerTab();
+                    break;
+                case 'results':
+                    renderResultsTab();
+                    break;
+                case 'standings':
+                    renderStandingsTab();
+                    break;
+                case 'history':
+                    renderHistoryTab();
+                    break;
+                case 'ai-assist':
+                    renderAiTab();
+                    break;
+                case 'teams':
+                    renderTeamsTab();
+                    break;
+            }
+        }
+
+        // ============================================
+        // EVENTS TAB
+        // ============================================
+        function renderEventsTab() {
+            const container = document.getElementById('events-tab');
+            let html = '<div class="card"><h3>Tournament Events</h3>';
+
+            // Create event form
+            html += `
+                <div class="input-group">
+                    <input type="text" id="newEventName" placeholder="Event Name">
+                    <input type="date" id="newEventDate">
+                    <button onclick="createEvent()">Create Event</button>
+                </div>
+            `;
+
+            // List events
+            if (state.events.length > 0) {
+                html += '<div class="table-container"><table><thead><tr><th>Event</th><th>Date</th><th>Players</th><th>Rounds</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
+                state.events.forEach(event => {
+                    const isCurrent = event.id === state.currentEventId;
+                    html += `
+                        <tr>
+                            <td>${event.name}</td>
+                            <td>${formatDate(event.date)}</td>
+                            <td>${event.players.length}</td>
+                            <td>${event.rounds.length}</td>
+                            <td>${isCurrent ? '<span class="badge current">ACTIVE</span>' : '<span class="badge">Archived</span>'}</td>
+                            <td>
+                                <button class="secondary" onclick="selectEvent('${event.id}')">Select</button>
+                                <button class="danger" onclick="deleteEvent('${event.id}')">Delete</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                html += '</tbody></table></div>';
+            } else {
+                html += '<p style="color: var(--accent-gold); margin-top: 20px;">No events yet. Create one to get started!</p>';
+            }
+
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        function createEvent() {
+            const name = document.getElementById('newEventName').value.trim();
+            const date = document.getElementById('newEventDate').value;
+
+            if (!name) {
+                alert('Please enter an event name');
+                return;
+            }
+
+            const event = {
+                id: generateId(),
+                name,
+                date: date || new Date().toISOString().split('T')[0],
+                setup: {
+                    tournamentName: name,
+                    numRounds: 5,
+                    numTables: 5,
+                    roundDuration: 120,
+                    gameFormat: 'individual',
+                    factionSystem: 'none',
+                    scoringSystem: 'wld',
+                    clubProtection: false,
+                    clubSeparationRound: 1,
+                },
+                players: [],
+                teams: [],
+                rounds: [],
+            };
+
+            state.events.push(event);
+            state.currentEventId = event.id;
+            saveState();
+            renderEventsTab();
+        }
+
+        function selectEvent(eventId) {
+            state.currentEventId = eventId;
+            saveState();
+            renderEventsTab();
+        }
+
+        function deleteEvent(eventId) {
+            if (confirm('Are you sure you want to delete this event? This cannot be undone.')) {
+                state.events = state.events.filter(e => e.id !== eventId);
+                if (state.currentEventId === eventId) {
+                    state.currentEventId = state.events.length > 0 ? state.events[0].id : null;
+                }
+                saveState();
+                renderEventsTab();
+            }
+        }
+
+        // ============================================
+        // SETUP TAB
+        // ============================================
+        function renderSetupTab() {
+            const container = document.getElementById('setup-tab');
+            const event = getCurrentEvent();
+
+            if (!event) {
+                container.innerHTML = '<div class="alert info">Please create or select an event first.</div>';
+                return;
+            }
+
+            const setup = event.setup;
+            let html = '<div class="card"><h3>Tournament Setup</h3>';
+
+            html += `
+                <div class="form-group">
+                    <label>Tournament Name</label>
+                    <input type="text" value="${setup.tournamentName}" onchange="updateSetup('tournamentName', this.value)">
+                </div>
+
+                <div class="grid">
+                    <div class="form-group">
+                        <label>Number of Rounds</label>
+                        <input type="number" value="${setup.numRounds}" min="1" max="20" onchange="updateSetup('numRounds', parseInt(this.value))">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Number of Tables</label>
+                        <input type="number" value="${setup.numTables}" min="1" max="100" onchange="updateSetup('numTables', parseInt(this.value))">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Round Duration (minutes)</label>
+                        <input type="number" value="${setup.roundDuration}" min="5" max="300" onchange="updateSetup('roundDuration', parseInt(this.value))">
+                    </div>
+                </div>
+
+                <div class="grid">
+                    <div class="form-group">
+                        <label>Game Format</label>
+                        <select onchange="updateSetup('gameFormat', this.value)">
+                            <option value="individual" ${setup.gameFormat === 'individual' ? 'selected' : ''}>Individual</option>
+                            <option value="team" ${setup.gameFormat === 'team' ? 'selected' : ''}>Team</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Faction System</label>
+                        <select onchange="updateSetup('factionSystem', this.value)">
+                            <option value="none" ${setup.factionSystem === 'none' ? 'selected' : ''}>None</option>
+                            <option value="allies_axis" ${setup.factionSystem === 'allies_axis' ? 'selected' : ''}>Allies vs Axis</option>
+                            <option value="custom" ${setup.factionSystem === 'custom' ? 'selected' : ''}>Custom</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Scoring System</label>
+                        <select onchange="updateSetup('scoringSystem', this.value)">
+                            <option value="wld" ${setup.scoringSystem === 'wld' ? 'selected' : ''}>Win/Loss/Draw</option>
+                            <option value="wld_dice" ${setup.scoringSystem === 'wld_dice' ? 'selected' : ''}>W/L/D + Kill Dice</option>
+                            <option value="points" ${setup.scoringSystem === 'points' ? 'selected' : ''}>Match Points</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid">
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" ${setup.clubProtection ? 'checked' : ''} onchange="updateSetup('clubProtection', this.checked)">
+                            Club Member Protection
+                        </label>
+                    </div>
+
+                    ${setup.clubProtection ? `
+                        <div class="form-group">
+                            <label>Separate Club Members Until Round</label>
+                            <input type="number" value="${setup.clubSeparationRound}" min="1" onchange="updateSetup('clubSeparationRound', parseInt(this.value))">
+                        </div>
+                    ` : ''}
+                </div>
+
+                <p style="color: var(--text-light); font-size: 0.9em; margin-top: 20px;">
+                    📋 <strong>Setup Summary:</strong><br>
+                    ${setup.numRounds} rounds with ${setup.numTables} tables. Format: ${setup.gameFormat}. Scoring: ${setup.scoringSystem.replace(/_/g, ' ')}.
+                    ${setup.clubProtection ? ` Club members separated until round ${setup.clubSeparationRound}.` : ''}
+                </p>
+            </div>`;
+
+            container.innerHTML = html;
+        }
+
+        function updateSetup(field, value) {
+            const event = getCurrentEvent();
+            if (event) {
+                event.setup[field] = value;
+                saveState();
+                renderSetupTab();
+            }
+        }
+
+        // ============================================
+        // PLAYERS TAB
+        // ============================================
+        function renderPlayersTab() {
+            const container = document.getElementById('players-tab');
+            const event = getCurrentEvent();
+
+            if (!event) {
+                container.innerHTML = '<div class="alert info">Please create or select an event first.</div>';
+                return;
+            }
+
+            let html = '<div class="card"><h3>Player Registry</h3>';
+
+            // Add player form
+            html += `
+                <div style="margin-bottom: 20px;">
+                    <button class="secondary" onclick="showAddPlayerForm()">+ Add Player</button>
+                    <button class="secondary" onclick="showImportPlayersForm()" style="margin-left: 10px;">📥 Import from CSV</button>
+                    <button class="secondary" onclick="exportPlayersCSV()" style="margin-left: 10px;">📤 Export to CSV</button>
+                </div>
+
+                <div id="addPlayerForm" class="hidden card" style="margin-bottom: 20px; border-color: var(--accent-gold);">
+                    <h4>Add New Player</h4>
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" id="playerName" placeholder="Player name">
+                    </div>
+                    <div class="grid">
+                        <div class="form-group">
+                            <label>Nation/Army</label>
+                            <input type="text" id="playerNation" placeholder="e.g., Germans, Soviets">
+                        </div>
+                        <div class="form-group">
+                            <label>Faction</label>
+                            <select id="playerFaction">
+                                <option value="none">None</option>
+                                <option value="allies">Allies</option>
+                                <option value="axis">Axis</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Club</label>
+                            <input type="text" id="playerClub" placeholder="Club name (optional)">
+                        </div>
+                        <div class="form-group">
+                            <label>Skill Rating (1-10)</label>
+                            <input type="number" id="playerSkill" min="1" max="10" value="5">
+                        </div>
+                    </div>
+                    <div class="grid">
+                        <div class="form-group">
+                            <label>Team (if applicable)</label>
+                            <select id="playerTeam">
+                                <option value="">No Team</option>
+                                ${event.teams.map(t => `<option value="${t.id}">${t.name}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+                    <button onclick="addPlayer()">Add Player</button>
+                    <button class="secondary" onclick="hideAddPlayerForm()" style="margin-left: 10px;">Cancel</button>
+                </div>
+
+                <div id="importPlayersForm" class="hidden card" style="margin-bottom: 20px; border-color: var(--accent-gold);">
+                    <h4>Import Players from CSV</h4>
+                    <p style="color: var(--text-light); font-size: 0.9em; margin-bottom: 10px;">Format: name, nation, faction, club, skill</p>
+                    <textarea id="csvInput" placeholder="John Smith, Germans, Axis, Berlin Club, 7&#10;Jane Doe, Soviets, Allies, Moscow Club, 8" style="height: 200px; width: 100%;"></textarea>
+                    <button onclick="importPlayersFromCSV()" style="margin-top: 10px;">Import</button>
+                    <button class="secondary" onclick="hideImportPlayersForm()" style="margin-left: 10px;">Cancel</button>
+                </div>
+            `;
+
+            // Player table
+            if (event.players.length > 0) {
+                html += '<div class="table-container"><table><thead><tr><th>Name</th><th>Nation</th><th>Faction</th><th>Club</th><th>Skill</th><th>Team</th><th>Events</th><th>Actions</th></tr></thead><tbody>';
+
+                event.players.forEach(player => {
+                    const eventHistory = getPlayerEventHistory(player.name);
+                    const eventCountText = `Participated in ${eventHistory.length} event${eventHistory.length !== 1 ? 's' : ''}`;
+                    const eventTooltip = eventHistory.map(eh => `${eh.eventName} (${eh.army})`).join(', ') || 'None';
+
+                    const team = event.teams.find(t => t.id === player.teamId);
+                    const factionBadge = player.faction === 'allies' ? 'allies' : player.faction === 'axis' ? 'axis' : 'none';
+
+                    html += `
+                        <tr>
+                            <td>
+                                <button class="secondary" style="background: none; border: none; color: var(--accent-gold); text-decoration: underline; padding: 0; cursor: pointer;" onclick="openPlayerModal('${player.id}')">
+                                    ${player.name}
+                                </button>
+                            </td>
+                            <td>${player.nation}</td>
+                            <td><span class="faction-indicator ${factionBadge}"></span>${player.faction}</td>
+                            <td>${player.club || '-'}</td>
+                            <td>${player.skill}/10</td>
+                            <td>${team ? team.name : '-'}</td>
+                            <td class="tooltip">
+                                ${eventHistory.length}
+                                <span class="tooltiptext">${eventTooltip}</span>
+                            </td>
+                            <td>
+                                <button class="secondary" onclick="editPlayer('${player.id}')">Edit</button>
+                                <button class="danger" onclick="deletePlayer('${player.id}')">Delete</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                html += '</tbody></table></div>';
+            } else {
+                html += '<p style="color: var(--accent-gold); margin-top: 20px;">No players registered yet.</p>';
+            }
+
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        function showAddPlayerForm() {
+            document.getElementById('addPlayerForm').classList.remove('hidden');
+        }
+
+        function hideAddPlayerForm() {
+            document.getElementById('addPlayerForm').classList.add('hidden');
+        }
+
+        function showImportPlayersForm() {
+            document.getElementById('importPlayersForm').classList.remove('hidden');
+        }
+
+        function hideImportPlayersForm() {
+            document.getElementById('importPlayersForm').classList.add('hidden');
+        }
+
+        function addPlayer() {
+            const event = getCurrentEvent();
+            if (!event) return;
+
+            const name = document.getElementById('playerName').value.trim();
+            const nation = document.getElementById('playerNation').value.trim();
+            const faction = document.getElementById('playerFaction').value;
+            const club = document.getElementById('playerClub').value.trim();
+            const skill = parseInt(document.getElementById('playerSkill').value);
+            const teamId = document.getElementById('playerTeam').value || null;
+
+            if (!name || !nation) {
+                alert('Name and Nation are required');
+                return;
+            }
+
+            const player = {
+                id: generateId(),
+                name,
+                nation,
+                faction,
+                club,
+                skill,
+                teamId,
+            };
+
+            event.players.push(player);
+            saveState();
+            hideAddPlayerForm();
+            renderPlayersTab();
+        }
+
+        function importPlayersFromCSV() {
+            const event = getCurrentEvent();
+            if (!event) return;
+
+            const csv = document.getElementById('csvInput').value;
+            const lines = csv.split('\n').filter(line => line.trim());
+
+            lines.forEach(line => {
+                const parts = line.split(',').map(p => p.trim());
+                if (parts.length >= 5) {
+                    const player = {
+                        id: generateId(),
+                        name: parts[0],
+                        nation: parts[1],
+                        faction: parts[2] || 'none',
+                        club: parts[3] || '',
+                        skill: parseInt(parts[4]) || 5,
+                        teamId: null,
+                    };
+                    event.players.push(player);
+                }
+            });
+
+            saveState();
+            hideImportPlayersForm();
+            renderPlayersTab();
+        }
+
+        function exportPlayersCSV() {
+            const event = getCurrentEvent();
+            if (!event) return;
+
+            let csv = 'Name,Nation,Faction,Club,Skill\n';
+            event.players.forEach(player => {
+                csv += `"${player.name}","${player.nation}","${player.faction}","${player.club}",${player.skill}\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${event.name}-players.csv`;
+            a.click();
+        }
+
+        function deletePlayer(playerId) {
+            const event = getCurrentEvent();
+            if (!event) return;
+
+            if (confirm('Delete this player?')) {
+                event.players = event.players.filter(p => p.id !== playerId);
+                saveState();
+                renderPlayersTab();
+            }
+        }
+
+        // ============================================
+        // PLAYER MODAL
+        // ============================================
+        function openPlayerModal(playerId) {
+            const event = getCurrentEvent();
+            if (!event) return;
+
+            const player = event.players.find(p => p.id === playerId);
+            if (!player) return;
+
+            const eventHistory = getPlayerEventHistory(player.name);
+            const record = calculatePlayerRecord(player, event);
+
+            let html = `
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-value">${player.name}</div>
+                        <div class="stat-label">Player</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">${player.nation}</div>
+                        <div class="stat-label">Nation</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">${player.skill}/10</div>
+                        <div class="stat-label">Skill</div>
+                    </div>
+                </div>
+
+                <h3 style="color: var(--accent-gold); margin-top: 20px;">Event Participation</h3>
+                ${eventHistory.length > 0 ? `
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Event Name</th>
+                                    <th>Date</th>
+                                    <th>Army/Nation</th>
+                                    <th>Faction</th>
+                                    <th>W/L/D</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${eventHistory.map(eh => `
+                                    <tr>
+                                        <td>${eh.eventName} ${eh.isCurrentEvent ? '<span class="badge current">Current</span>' : ''}</td>
+                                        <td>${formatDate(eh.eventDate)}</td>
+                                        <td>${eh.army}</td>
+                                        <td><span class="faction-indicator ${eh.faction}"></span>${eh.faction}</td>
+                                        <td><strong>${eh.wins}W/${eh.losses}L/${eh.draws}D</strong></td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                ` : `<p>No event history yet.</p>`}
+
+                <h3 style="color: var(--accent-gold); margin-top: 20px;">Current Tournament Record</h3>
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-value">${record.wins}</div>
+                        <div class="stat-label">Wins</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">${record.losses}</div>
+                        <div class="stat-label">Losses</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">${record.draws}</div>
+                        <div class="stat-label">Draws</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">${calculatePlayerPoints(player, event)}</div>
+                        <div class="stat-label">Points</div>
+                    </div>
+                </div>
+
+                <h3 style="color: var(--accent-gold); margin-top: 20px;">Match History</h3>
+            `;
+
+            // Match history
+            let matches = [];
+            event.rounds.forEach((round, roundIdx) => {
+                round.matches.forEach(match => {
+                    if (match.player1Id === player.id || match.player2Id === player.id) {
+                        const isPlayer1 = match.player1Id === player.id;
+                        const opponent = isPlayer1 ? 
+                            event.players.find(p => p.id === match.player2Id) : 
+                            event.players.find(p => p.id === match.player1Id);
+
+                        let result = match.result;
+                        if (!isPlayer1 && (result === 'win' || result === 'loss')) {
+                            result = result === 'win' ? 'loss' : 'win';
+                        }
+
+                        matches.push({
+                            round: roundIdx + 1,
+                            opponent: opponent?.name || 'Unknown',
+                            result,
+                            killDice: match.killDice || 0,
+                            table: match.table || 'N/A',
+                        });
+                    }
+                });
+            });
+
+            if (matches.length > 0) {
+                html += '<div class="table-container"><table><thead><tr><th>Round</th><th>Opponent</th><th>Result</th><th>Kill Dice</th><th>Table</th></tr></thead><tbody>';
+                matches.forEach(m => {
+                    const resultBadge = `<span class="badge ${m.result}">${m.result.toUpperCase()}</span>`;
+                    html += `<tr><td>${m.round}</td><td>${m.opponent}</td><td>${resultBadge}</td><td>${m.killDice}</td><td>${m.table}</td></tr>`;
+                });
+                html += '</tbody></table></div>';
+            } else {
+                html += '<p>No matches yet.</p>';
+            }
+
+            document.getElementById('playerModalTitle').textContent = `${player.name} - Player Profile`;
+            document.getElementById('playerModalBody').innerHTML = html;
+            document.getElementById('playerModal').classList.add('active');
+        }
+
+        function closePlayerModal() {
+            document.getElementById('playerModal').classList.remove('active');
+        }
+
+        function editPlayer(playerId) {
+            // Open a form to edit player details
+            alert('Edit player feature coming soon');
+        }
+
+        // ============================================
+        // ROUNDS TAB
+        // ============================================
+        function renderRoundsTab() {
+            const container = document.getElementById('rounds-tab');
+            const event = getCurrentEvent();
+
+            if (!event) {
+                container.innerHTML = '<div class="alert info">Please create or select an event first.</div>';
+                return;
+            }
+
+            let html = '<div class="card"><h3>Round Management</h3>';
+
+            // Current round info
+            const currentRoundNum = event.rounds.length + 1;
+            html += `<p style="margin-bottom: 20px;"><strong>Round ${currentRoundNum} of ${event.setup.numRounds}</strong></p>`;
+
+            // Generate pairings button
+            if (currentRoundNum <= event.setup.numRounds) {
+                html += `<button onclick="generatePairings()">Generate Round ${currentRoundNum} Pairings</button>`;
+                if (currentRoundNum > 1) {
+                    html += `<button class="secondary" onclick="undoLastRound()" style="margin-left: 10px;">↶ Undo Last Round</button>`;
+                }
+            }
+
+            // Display pairings for current/last round
+            if (event.rounds.length > 0) {
+                const lastRound = event.rounds[event.rounds.length - 1];
+                html += `<h4 style="margin-top: 20px; color: var(--accent-gold);">Round ${event.rounds.length} Pairings</h4>`;
+
+                lastRound.matches.forEach((match, idx) => {
+                    const player1 = event.players.find(p => p.id === match.player1Id);
+                    const player2 = event.players.find(p => p.id === match.player2Id);
+
+                    const player1Name = player1?.name || 'Bye';
+                    const player2Name = player2?.name || 'Bye';
+
+                    html += `
+                        <div class="pairing-card">
+                            <h4>Match ${idx + 1}</h4>
+                            <div class="player-vs">
+                                <div class="player-name">${player1Name}</div>
+                                <div class="vs-text">vs</div>
+                                <div class="player-name">${player2Name}</div>
+                            </div>
+                            <div class="table-number">Table ${match.table}</div>
+                        </div>
+                    `;
+                });
+            }
+
+            // Display all rounds
+            if (event.rounds.length > 0) {
+                html += '<h4 style="margin-top: 30px; color: var(--accent-gold);">All Rounds</h4>';
+                html += '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 15px;">';
+
+                event.rounds.forEach((round, idx) => {
+                    html += `
+                        <button class="secondary" onclick="viewRound(${idx})" style="padding: 15px; text-align: center;">
+                            Round ${idx + 1}<br>
+                            <small>${round.matches.length} matches</small>
+                        </button>
+                    `;
+                });
+
+                html += '</div>';
+            }
+
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        function generatePairings() {
+            const event = getCurrentEvent();
+            if (!event) return;
+
+            if (event.rounds.length >= event.setup.numRounds) {
+                alert('All rounds have been completed!');
+                return;
+            }
+
+            // Get players sorted by points
+            const playersSorted = event.players.slice().sort((a, b) => {
+                const pointsA = calculatePlayerPoints(a, event);
+                const pointsB = calculatePlayerPoints(b, event);
+                return pointsB - pointsA;
+            });
+
+            // Track previous pairings
+            const previousPairings = [];
+            event.rounds.forEach(round => {
+                round.matches.forEach(match => {
+                    previousPairings.push({
+                        player1: match.player1Id,
+                        player2: match.player2Id,
+                    });
+                });
+            });
+
+            const matches = [];
+            const paired = new Set();
+            const currentRoundNum = event.rounds.length + 1;
+
+            // Swiss pairing logic
+            for (let i = 0; i < playersSorted.length - 1; i += 2) {
+                if (paired.has(playersSorted[i].id) || paired.has(playersSorted[i + 1].id)) {
+                    continue;
+                }
+
+                const player1 = playersSorted[i];
+                const player2 = playersSorted[i + 1];
+
+                // Check if they've played before
+                let hasPreviouslyPlayed = false;
+                for (let pairing of previousPairings) {
+                    if ((pairing.player1 === player1.id && pairing.player2 === player2.id) ||
+                        (pairing.player1 === player2.id && pairing.player2 === player1.id)) {
+                        hasPreviouslyPlayed = true;
+                        break;
+                    }
+                }
+
+                // Check club protection
+                let clubMismatch = false;
+                if (event.setup.clubProtection && currentRoundNum <= event.setup.clubSeparationRound) {
+                    if (player1.club && player2.club && player1.club === player2.club) {
+                        clubMismatch = true;
+                    }
+                }
+
+                if (!hasPreviouslyPlayed && !clubMismatch) {
+                    paired.add(player1.id);
+                    paired.add(player2.id);
+
+                    // Assign random table
+                    const table = (matches.length % event.setup.numTables) + 1;
+
+                    matches.push({
+                        id: generateId(),
+                        player1Id: player1.id,
+                        player2Id: player2.id,
+                        table,
+                        result: null,
+                        killDice: 0,
+                    });
+                }
+            }
+
+            // Handle bye if odd number of players
+            if (playersSorted.length % 2 === 1) {
+                const byePlayer = playersSorted.find(p => !paired.has(p.id));
+                if (byePlayer) {
+                    matches.push({
+                        id: generateId(),
+                        player1Id: byePlayer.id,
+                        player2Id: null,
+                        table: (matches.length % event.setup.numTables) + 1,
+                        result: 'win',
+                        killDice: 0,
+                    });
+                }
+            }
+
+            event.rounds.push({
+                number: event.rounds.length + 1,
+                matches,
+            });
+
+            saveState();
+            renderRoundsTab();
+        }
+
+        function undoLastRound() {
+            const event = getCurrentEvent();
+            if (!event || event.rounds.length === 0) return;
+
+            if (confirm('Remove the last round? This cannot be undone.')) {
+                event.rounds.pop();
+                saveState();
+                renderRoundsTab();
+            }
+        }
+
+        function viewRound(roundIdx) {
+            const event = getCurrentEvent();
+            if (!event) return;
+
+            const round = event.rounds[roundIdx];
+            let details = `Round ${roundIdx + 1}: ${round.matches.length} matches\n\n`;
+
+            round.matches.forEach((match, idx) => {
+                const player1 = event.players.find(p => p.id === match.player1Id);
+                const player2 = event.players.find(p => p.id === match.player2Id);
+
+                details += `Match ${idx + 1}: ${player1?.name || 'Bye'} vs ${player2?.name || 'Bye'} (Table ${match.table})\n`;
+            });
+
+            alert(details);
+        }
+
+        // ============================================
+        // TIMER TAB
+        // ============================================
+        function renderTimerTab() {
+            const container = document.getElementById('timer-tab');
+            const event = getCurrentEvent();
+
+            const duration = event?.setup.roundDuration || 120;
+
+            let html = `
+                <div class="card">
+                    <h3>Round Timer</h3>
+                    <p style="text-align: center; color: var(--text-light); margin-bottom: 20px;">Duration: ${duration} minutes</p>
+                    <div class="timer-display" id="timerDisplay">00:00:00</div>
+                    <div class="controls" style="justify-content: center;">
+                        <button onclick="startTimer(${duration * 60})">▶ Start</button>
+                        <button class="secondary" onclick="pauseTimer()">⏸ Pause</button>
+                        <button class="secondary" onclick="resetTimer()">↺ Reset</button>
+                    </div>
+                </div>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        let timerInterval = null;
+        let timeRemaining = 0;
+
+        function startTimer(seconds) {
+            if (timerInterval) return;
+
+            timeRemaining = seconds;
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                updateTimerDisplay();
+
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                    alert('⏰ Time\'s up!');
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            timeRemaining = 0;
+            updateTimerDisplay();
+        }
+
+        function updateTimerDisplay() {
+            const hours = Math.floor(timeRemaining / 3600);
+            const minutes = Math.floor((timeRemaining % 3600) / 60);
+            const seconds = timeRemaining % 60;
+
+            const display = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            const timerDisplay = document.getElementById('timerDisplay');
+
+            if (timerDisplay) {
+                timerDisplay.textContent = display;
+
+                if (timeRemaining <= 600) {
+                    timerDisplay.classList.add('warning');
+                } else {
+                    timerDisplay.classList.remove('warning');
+                }
+
+                if (timeRemaining <= 0) {
+                    timerDisplay.classList.remove('warning');
+                    timerDisplay.classList.add('expired');
+                }
+            }
+        }
+
+        // ============================================
+        // RESULTS TAB
+        // ============================================
+        function renderResultsTab() {
+            const container = document.getElementById('results-tab');
+            const event = getCurrentEvent();
+
+            if (!event) {
+                container.innerHTML = '<div class="alert info">Please create or select an event first.</div>';
+                return;
+            }
+
+            if (event.rounds.length === 0) {
+                container.innerHTML = '<div class="alert info">No rounds generated yet. Go to Rounds tab to generate pairings.</div>';
+                return;
+            }
+
+            let html = '<div class="card"><h3>Match Results</h3>';
+
+            // Round selector
+            html += `
+                <div class="form-group">
+                    <label>Select Round</label>
+                    <select id="roundSelector" onchange="renderResultsTab()">
+                        ${event.rounds.map((r, idx) => `<option value="${idx}">Round ${idx + 1}</option>`).join('')}
+                    </select>
+                </div>
+            `;
+
+            const roundIdx = parseInt(document.getElementById('roundSelector')?.value || 0);
+            const round = event.rounds[roundIdx];
+
+            if (round) {
+                html += `<h4 style="color: var(--accent-gold); margin-top: 20px;">Round ${roundIdx + 1}</h4>`;
+
+                round.matches.forEach((match, idx) => {
+                    const player1 = event.players.find(p => p.id === match.player1Id);
+                    const player2 = event.players.find(p => p.id === match.player2Id);
+
+                    html += `
+                        <div class="card" style="margin-top: 15px; border-color: var(--accent-gold);">
+                            <h4>Match ${idx + 1}: ${player1?.name || 'Bye'} vs ${player2?.name || 'Bye'} (Table ${match.table})</h4>
+                            <div class="grid">
+                                <div class="form-group">
+                                    <label>Result</label>
+                                    <select onchange="updateMatchResult(${roundIdx}, '${match.id}', 'result', this.value)">
+                                        <option value="">-- Select --</option>
+                                        <option value="win" ${match.result === 'win' ? 'selected' : ''}>Win</option>
+                                        <option value="loss" ${match.result === 'loss' ? 'selected' : ''}>Loss</option>
+                                        <option value="draw" ${match.result === 'draw' ? 'selected' : ''}>Draw</option>
+                                    </select>
+                                </div>
+                                ${event.setup.scoringSystem.includes('dice') ? `
+                                    <div class="form-group">
+                                        <label>Kill Dice</label>
+                                        <input type="number" value="${match.killDice}" min="0" onchange="updateMatchResult(${roundIdx}, '${match.id}', 'killDice', parseInt(this.value))">
+                                    </div>
+                                ` : ''}
+                                ${event.setup.scoringSystem === 'points' ? `
+                                    <div class="form-group">
+                                        <label>Points</label>
+                                        <input type="number" value="${match.points || 0}" min="0" onchange="updateMatchResult(${roundIdx}, '${match.id}', 'points', parseInt(this.value))">
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        function updateMatchResult(roundIdx, matchId, field, value) {
+            const event = getCurrentEvent();
+            if (!event) return;
+
+            const round = event.rounds[roundIdx];
+            const match = round.matches.find(m => m.id === matchId);
+
+            if (match) {
+                match[field] = value;
+                saveState();
+                renderResultsTab();
+            }
+        }
+
+        // ============================================
+        // STANDINGS TAB
+        // ============================================
+        function renderStandingsTab() {
+            const container = document.getElementById('standings-tab');
+            const event = getCurrentEvent();
+
+            if (!event) {
+                container.innerHTML = '<div class="alert info">Please create or select an event first.</div>';
+                return;
+            }
+
+            let html = '<div class="card"><h3>Tournament Standings</h3>';
+
+            // Calculate standings
+            const standings = event.players.map(player => {
+                const record = calculatePlayerRecord(player, event);
+                const points = calculatePlayerPoints(player, event);
+                const sos = calculateSoS(player, event);
+
+                return {
+                    player,
+                    ...record,
+                    points,
+                    sos,
+                };
+            }).sort((a, b) => {
+                if (b.points !== a.points) return b.points - a.points;
+                if (b.sos !== a.sos) return b.sos - a.sos;
+                if (b.wins !== a.wins) return b.wins - a.wins;
+                return 0;
+            });
+
+            // Export button
+            html += '<button class="secondary" onclick="exportStandingsCSV()" style="margin-bottom: 20px;">📤 Export to CSV</button>';
+
+            // Standings table
+            if (standings.length > 0) {
+                html += `
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Player</th>
+                                    <th>Wins</th>
+                                    <th>Losses</th>
+                                    <th>Draws</th>
+                                    <th>Points</th>
+                                    <th>SoS</th>
+                                    <th>Skill</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${standings.map((s, idx) => `
+                                    <tr>
+                                        <td><strong>${idx + 1}</strong></td>
+                                        <td>${s.player.name}</td>
+                                        <td>${s.wins}</td>
+                                        <td>${s.losses}</td>
+                                        <td>${s.draws}</td>
+                                        <td><strong>${s.points}</strong></td>
+                                        <td>${s.sos}</td>
+                                        <td>${s.player.skill}/10</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } else {
+                html += '<p style="color: var(--accent-gold);">No players registered yet.</p>';
+            }
+
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        function exportStandingsCSV() {
+            const event = getCurrentEvent();
+            if (!event) return;
+
+            const standings = event.players.map(player => {
+                const record = calculatePlayerRecord(player, event);
+                const points = calculatePlayerPoints(player, event);
+                const sos = calculateSoS(player, event);
+
+                return {
+                    player,
+                    ...record,
+                    points,
+                    sos,
+                };
+            }).sort((a, b) => {
+                if (b.points !== a.points) return b.points - a.points;
+                if (b.sos !== a.sos) return b.sos - a.sos;
+                return 0;
+            });
+
+            let csv = 'Rank,Player,Nation,Wins,Losses,Draws,Points,SoS,Skill\n';
+            standings.forEach((s, idx) => {
+                csv += `${idx + 1},"${s.player.name}","${s.player.nation}",${s.wins},${s.losses},${s.draws},${s.points},${s.sos},${s.player.skill}\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${event.name}-standings.csv`;
+            a.click();
+        }
+
+        // ============================================
+        // HISTORY TAB
+        // ============================================
+        function renderHistoryTab() {
+            const container = document.getElementById('history-tab');
+            const event = getCurrentEvent();
+
+            if (!event) {
+                container.innerHTML = '<div class="alert info">Please create or select an event first.</div>';
+                return;
+            }
+
+            let html = '<div class="card"><h3>Match History</h3>';
+
+            // Filters
+            html += `
+                <div class="grid">
+                    <div class="form-group">
+                        <label>Player</label>
+                        <select id="historyPlayerFilter" onchange="renderHistoryTab()">
+                            <option value="">All Players</option>
+                            ${event.players.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Result</label>
+                        <select id="historyResultFilter" onchange="renderHistoryTab()">
+                            <option value="">All Results</option>
+                            <option value="win">Win</option>
+                            <option value="loss">Loss</option>
+                            <option value="draw">Draw</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Round</label>
+                        <select id="historyRoundFilter" onchange="renderHistoryTab()">
+                            <option value="">All Rounds</option>
+                            ${event.rounds.map((r, idx) => `<option value="${idx}">${idx + 1}</option>`).join('')}
+                        </select>
+                    </div>
+                </div>
+            `;
+
+            // Get filters
+            const playerFilter = document.getElementById('historyPlayerFilter')?.value || '';
+            const resultFilter = document.getElementById('historyResultFilter')?.value || '';
+            const roundFilter = document.getElementById('historyRoundFilter')?.value !== '' ? parseInt(document.getElementById('historyRoundFilter')?.value || -1) : -1;
+
+            // Collect history
+            let history = [];
+            event.rounds.forEach((round, roundIdx) => {
+                round.matches.forEach(match => {
+                    if (match.player1Id) {
+                        const player = event.players.find(p => p.id === match.player1Id);
+                        const opponent = event.players.find(p => p.id === match.player2Id);
+
+                        if (playerFilter && player.id !== playerFilter) return;
+                        if (resultFilter && match.result !== resultFilter) return;
+                        if (roundFilter >= 0 && roundIdx !== roundFilter) return;
+
+                        history.push({
+                            round: roundIdx + 1,
+                            player: player?.name,
+                            opponent: opponent?.name || 'Bye',
+                            result: match.result,
+                            killDice: match.killDice || 0,
+                        });
+                    }
+
+                    if (match.player2Id) {
+                        const player = event.players.find(p => p.id === match.player2Id);
+                        const opponent = event.players.find(p => p.id === match.player1Id);
+
+                        if (playerFilter && player.id !== playerFilter) return;
+
+                        let result = match.result;
+                        if (result === 'win') result = 'loss';
+                        else if (result === 'loss') result = 'win';
+
+                        if (resultFilter && result !== resultFilter) return;
+                        if (roundFilter >= 0 && roundIdx !== roundFilter) return;
+
+                        history.push({
+                            round: roundIdx + 1,
+                            player: player?.name,
+                            opponent: opponent?.name || 'Bye',
+                            result,
+                            killDice: match.killDice || 0,
+                        });
+                    }
+                });
+            });
+
+            // Display history
+            if (history.length > 0) {
+                html += `
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Round</th>
+                                    <th>Player</th>
+                                    <th>Opponent</th>
+                                    <th>Result</th>
+                                    <th>Kill Dice</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${history.map(h => {
+                                    const resultBadge = `<span class="badge ${h.result}">${h.result.toUpperCase()}</span>`;
+                                    return `
+                                        <tr>
+                                            <td>${h.round}</td>
+                                            <td>${h.player}</td>
+                                            <td>${h.opponent}</td>
+                                            <td>${resultBadge}</td>
+                                            <td>${h.killDice}</td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } else {
+                html += '<p style="color: var(--accent-gold);">No match history yet.</p>';
+            }
+
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        // ============================================
+        // AI ASSIST TAB
+        // ============================================
+        function renderAiTab() {
+            const container = document.getElementById('ai-tab');
+            const event = getCurrentEvent();
+
+            if (!event) {
+                container.innerHTML = '<div class="alert info">Please create or select an event first.</div>';
+                return;
+            }
+
+            let html = '<div class="card"><h3>🤖 AI Assist</h3>';
+
+            // AI Functions
+            html += `
+                <div class="grid">
+                    <button class="secondary" onclick="showAIPairingAdvice()">💡 Pairing Suggestions</button>
+                    <button class="secondary" onclick="showAIOutcomePrediction()">🎲 Outcome Predictions</button>
+                    <button class="secondary" onclick="showAIFormatAdvice()">📋 Format Recommendations</button>
+                    <button class="secondary" onclick="showAITournamentHealth()">💊 Tournament Health Check</button>
+                </div>
+
+                <div id="aiResults" style="margin-top: 20px;"></div>
+            `;
+
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        function showAIPairingAdvice() {
+            const event = getCurrentEvent();
+            if (!event) return;
+
+            const resultsDiv = document.getElementById('aiResults');
+            let html = '<h4 style="color: var(--accent-blue);">📊 Pairing Suggestions</h4>';
+
+            // Get top players
+            const standings = event.players.map(player => {
+                const points = calculatePlayerPoints(player, event);
+                return { player, points };
+            }).sort((a, b) => b.points - a.points);
+
+            if (standings.length >= 2) {
+                html += '<div class="ai-suggestion-box">';
+                html += '<h4>Optimal Matches (by ELO/Points)</h4>';
+                for (let i = 0; i < Math.min(4, standings.length - 1); i++) {
+                    const p1 = standings[i].player;
+                    const p2 = standings[i + 1].player;
+                    html += `<p>🎯 ${p1.name} (${standings[i].points}pts) vs ${p2.name} (${standings[i + 1].points}pts)</p>`;
+                }
+                html += '</div>';
+            }
+
+            resultsDiv.innerHTML = html;
+        }
+
+        function showAIOutcomePrediction() {
+            const event = getCurrentEvent();
+            if (!event) return;
+
+            const resultsDiv = document.getElementById('aiResults');
+            let html = '<h4 style="color: var(--accent-blue);">🎲 Match Outcome Predictions</h4>';
+
+            // Predict next round matches
+            if (event.rounds.length > 0) {
+                const lastRound = event.rounds[event.rounds.length - 1];
+
+                lastRound.matches.slice(0, 5).forEach((match, idx) => {
+                    const p1 = event.players.find(p => p.id === match.player1Id);
+                    const p2 = event.players.find(p => p.id === match.player2Id);
+
+                    if (!p1 || !p2) return;
+
+                    const p1Points = calculatePlayerPoints(p1, event);
+                    const p2Points = calculatePlayerPoints(p2, event);
+
+                    const total = p1Points + p2Points || 1;
+                    const p1Prob = Math.round((p1Points / total) * 100);
+                    const p2Prob = Math.round((p2Points / total) * 100);
+
+                    html += `
+                        <div class="ai-suggestion-box">
+                            <h4>${p1.name} vs ${p2.name}</h4>
+                            <div class="probability-bar">
+                                <div class="prob-segment prob-win" style="width: ${p1Prob}%;">${p1Prob}% Win</div>
+                                <div class="prob-segment prob-draw" style="width: 5%;">5% Draw</div>
+                                <div class="prob-segment prob-loss" style="width: ${100 - p1Prob - 5}%;">${100 - p1Prob - 5}% Loss</div>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            resultsDiv.innerHTML = html;
+        }
+
+        function showAIFormatAdvice() {
+            const event = getCurrentEvent();
+            if (!event) return;
+
+            const resultsDiv = document.getElementById('aiResults');
+            let html = '<h4 style="color: var(--accent-blue);">📋 Format Recommendations</h4>';
+
+            const playerCount = event.players.length;
+            const roundCount = event.setup.numRounds;
+
+            html += '<div class="ai-suggestion-box">';
+
+            if (playerCount < 4) {
+                html += '<p>⚠️ <strong>Small tournament:</strong> Consider a round-robin format instead of Swiss.</p>';
+            } else if (playerCount > 64) {
+                html += '<p>💡 <strong>Large tournament:</strong> Consider splitting into multiple flights or pools.</p>';
+            } else {
+                html += '<p>✅ <strong>Player count is good for Swiss system.</strong></p>';
+            }
+
+            const recommendedRounds = Math.ceil(Math.log2(playerCount));
+            if (roundCount < recommendedRounds) {
+                html += `<p>💡 <strong>Rounds:</strong> Consider increasing to ${recommendedRounds} rounds for better Swiss integrity.</p>`;
+            } else if (roundCount > recommendedRounds + 2) {
+                html += `<p>💡 <strong>Rounds:</strong> Can reduce to ${recommendedRounds} rounds for faster play.</p>`;
+            } else {
+                html += `<p>✅ <strong>Round count is appropriate.</strong></p>`;
+            }
+
+            if (event.setup.scoringSystem === 'wld') {
+                html += '<p>💡 <strong>Scoring:</strong> Consider W/L/D + Kill Dice for better tiebreaking.</p>';
+            }
+
+            html += '</div>';
+            resultsDiv.innerHTML = html;
+        }
+
+        function showAITournamentHealth() {
+            const event = getCurrentEvent();
+            if (!event) return;
+
+            const resultsDiv = document.getElementById('aiResults');
+            let html = '<h4 style="color: var(--accent-blue);">💊 Tournament Health Check</h4>';
+
+            // Check for repeat pairings
+            const pairingMap = {};
+            let repeats = 0;
+            event.rounds.forEach(round => {
+                round.matches.forEach(match => {
+                    if (match.player1Id && match.player2Id) {
+                        const key = [match.player1Id, match.player2Id].sort().join('-');
+                        pairingMap[key] = (pairingMap[key] || 0) + 1;
+                        if (pairingMap[key] > 1) repeats++;
+                    }
+                });
+            });
+
+            html += '<div class="ai-suggestion-box">';
+            if (repeats === 0) {
+                html += '<p>✅ <strong>No repeat pairings:</strong> Great Swiss pairing!</p>';
+            } else {
+                html += `<p>⚠️ <strong>Repeat pairings found:</strong> ${repeats} matches repeated. Consider regenerating.</p>`;
+            }
+
+            // Check point spread
+            const standings = event.players.map(p => calculatePlayerPoints(p, event));
+            const avgPoints = standings.reduce((a, b) => a + b, 0) / standings.length;
+            const maxPoints = Math.max(...standings);
+            const minPoints = Math.min(...standings);
+
+            const spread = maxPoints - minPoints;
+            if (spread < 2) {
+                html += '<p>✅ <strong>Tight point spread:</strong> Tournament is very competitive!</p>';
+            } else if (spread > 10) {
+                html += `<p>ℹ️ <strong>Wide point spread:</strong> ${spread} points between 1st and last.</p>`;
+            }
+
+            // Club clash check
+            if (event.setup.clubProtection) {
+                let clashCount = 0;
+                event.rounds.forEach((round, rIdx) => {
+                    if (rIdx + 1 <= event.setup.clubSeparationRound) {
+                        round.matches.forEach(match => {
+                            const p1 = event.players.find(p => p.id === match.player1Id);
+                            const p2 = event.players.find(p => p.id === match.player2Id);
+                            if (p1 && p2 && p1.club && p1.club === p2.club) {
+                                clashCount++;
+                            }
+                        });
+                    }
+                });
+                if (clashCount === 0) {
+                    html += '<p>✅ <strong>Club protection working:</strong> No club member clashes in protected rounds.</p>';
+                } else {
+                    html += `<p>⚠️ <strong>Club clashes detected:</strong> ${clashCount} matches in protected rounds.</p>`;
+                }
+            }
+
+            html += '</div>';
+            resultsDiv.innerHTML = html;
+        }
+
+        // ============================================
+        // TEAMS TAB
+        // ============================================
+        function renderTeamsTab() {
+            const container = document.getElementById('teams-tab');
+            const event = getCurrentEvent();
+
+            if (!event) {
+                container.innerHTML = '<div class="alert info">Please create or select an event first.</div>';
+                return;
+            }
+
+            let html = '<div class="card"><h3>Team Management</h3>';
+
+            // Add team form
+            html += `
+                <div style="margin-bottom: 20px;">
+                    <button class="secondary" onclick="showAddTeamForm()">+ Add Team</button>
+                </div>
+
+                <div id="addTeamForm" class="hidden card" style="margin-bottom: 20px; border-color: var(--accent-gold);">
+                    <h4>Create New Team</h4>
+                    <div class="form-group">
+                        <label>Team Name</label>
+                        <input type="text" id="teamName" placeholder="Team name">
+                    </div>
+                    <div class="grid">
+                        <div class="form-group">
+                            <label>Faction</label>
+                            <select id="teamFaction">
+                                <option value="none">None</option>
+                                <option value="allies">Allies</option>
+                                <option value="axis">Axis</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Captain</label>
+                            <select id="teamCaptain">
+                                <option value="">-- Select --</option>
+                                ${event.players.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+                    <button onclick="addTeam()">Create Team</button>
+                    <button class="secondary" onclick="hideAddTeamForm()" style="margin-left: 10px;">Cancel</button>
+                </div>
+            `;
+
+            // Teams list
+            if (event.teams.length > 0) {
+                html += '<div class="table-container"><table><thead><tr><th>Team</th><th>Faction</th><th>Captain</th><th>Members</th><th>Points</th><th>Actions</th></tr></thead><tbody>';
+
+                event.teams.forEach(team => {
+                    const members = event.players.filter(p => p.teamId === team.id);
+                    const captain = event.players.find(p => p.id === team.captainId);
+
+                    const teamPoints = members.reduce((sum, m) => sum + calculatePlayerPoints(m, event), 0);
+                    const factionBadge = team.faction === 'allies' ? 'allies' : team.faction === 'axis' ? 'axis' : 'none';
+
+                    html += `
+                        <tr>
+                            <td>${team.name}</td>
+                            <td><span class="faction-indicator ${factionBadge}"></span>${team.faction}</td>
+                            <td>${captain?.name || '-'}</td>
+                            <td>${members.length}</td>
+                            <td><strong>${teamPoints}</strong></td>
+                            <td>
+                                <button class="secondary" onclick="editTeam('${team.id}')">Edit</button>
+                                <button class="danger" onclick="deleteTeam('${team.id}')">Delete</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                html += '</tbody></table></div>';
+            } else {
+                html += '<p style="color: var(--accent-gold); margin-top: 20px;">No teams created yet.</p>';
+            }
+
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        function showAddTeamForm() {
+            document.getElementById('addTeamForm').classList.remove('hidden');
+        }
+
+        function hideAddTeamForm() {
+            document.getElementById('addTeamForm').classList.add('hidden');
+        }
+
+        function addTeam() {
+            const event = getCurrentEvent();
+            if (!event) return;
+
+            const name = document.getElementById('teamName').value.trim();
+            const faction = document.getElementById('teamFaction').value;
+            const captainId = document.getElementById('teamCaptain').value;
+
+            if (!name) {
+                alert('Please enter a team name');
+                return;
+            }
+
+            const team = {
+                id: generateId(),
+                name,
+                faction,
+                captainId: captainId || null,
+            };
+
+            event.teams.push(team);
+            saveState();
+            hideAddTeamForm();
+            renderTeamsTab();
+        }
+
+        function deleteTeam(teamId) {
+            const event = getCurrentEvent();
+            if (!event) return;
+
+            if (confirm('Delete this team?')) {
+                event.teams = event.teams.filter(t => t.id !== teamId);
+                event.players.forEach(p => {
+                    if (p.teamId === teamId) p.teamId = null;
+                });
+                saveState();
+                renderTeamsTab();
+            }
+        }
+
+        function editTeam(teamId) {
+            alert('Edit team feature coming soon');
+        }
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+        loadState();
+        initTabs();
+        renderEventsTab();
+    </script>
+</body>
+</html>
